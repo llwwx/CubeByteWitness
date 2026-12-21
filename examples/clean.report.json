@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "expected_bytes": 20,
+    "actual_bytes": 20,
+    "delta_bytes": 0,
+    "probes": 2
+  },
+  "details": {
+    "interleave": "bip",
+    "probes": [
+      {
+        "index": [
+          0,
+          1,
+          0
+        ],
+        "byte_offset": 8,
+        "value": 2
+      },
+      {
+        "index": [
+          1,
+          1,
+          1
+        ],
+        "byte_offset": 18,
+        "value": 14
+      }
+    ]
+  }
+}

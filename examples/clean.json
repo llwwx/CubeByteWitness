@@ -1,0 +1,16 @@
+{
+  "header": "cube.hdr",
+  "binary": "cube.raw",
+  "probes": [
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      1
+    ]
+  ]
+}

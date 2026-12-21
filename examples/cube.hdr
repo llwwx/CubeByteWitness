@@ -1,0 +1,11 @@
+ENVI
+samples = 2
+lines = 2
+bands = 2
+header offset = 4
+data type = 2
+interleave = bip
+byte order = 1
+file type = ENVI Standard
+description = {example
+ multiline}
