@@ -1,16 +1,120 @@
-# CubeByteWitness · ENVI 数据立方体字节校验
+<div align="center">
 
-![真实合成样例结果](assets/demo.svg)
+<h1>CubeByteWitness</h1>
 
-Python 3.11+，纯标准库，无需 GPU 或 API 密钥。本地运行：
+<p><strong>ENVI 遥感数据立方体字节校验</strong></p>
+
+<p>文件长度验证 · 物理样本解码 · 截断诊断</p>
+
+<p>
+  <a href="https://github.com/llwwx/CubeByteWitness/actions/workflows/ci.yml"><img src="https://github.com/llwwx/CubeByteWitness/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-0BSD-475569?style=flat-square" alt="0BSD license"></a>
+  <img src="https://img.shields.io/badge/offline-local%20first-0D9488?style=flat-square" alt="Offline, local first">
+</p>
+
+<p><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://github.com/llwwx/CubeByteWitness/archive/refs/heads/main.zip">下载源码 ZIP</a> · <a href="examples/">样例数据</a> · <a href="tests/">测试</a></p>
+
+<img src="assets/demo.svg" alt="ENVI 遥感数据立方体字节校验" width="900">
+
+</div>
+
+## 在加载高光谱数据立方体前检查真实字节
+
+ENVI 头文件可能引用错误的二进制数据、字节序、存储布局或尺寸。成功读取不代表指定样本位于预期位置。CubeByteWitness 验证实际文件字节布局，直接按坐标读取指定样本，无需加载整个数据立方体。
+
+| 检查内容 | 返回证据 |
+|---|---|
+| 预期文件长度 | 头偏移 + 样本数 × 行数 × 波段数 × 单样本字节数 |
+| 长度异常 | 真实文件长度与有符号字节差 |
+| 索引布局 | BSQ、BIL、BIP 的物理字节偏移 |
+| 标量解析 | 支持有符号/无符号整数及浮点数，含大小端字节序 |
+| 探针有效性 | 原始值；读取不足或非有限浮点值返回 null |
+
+适用于数据入库前校验、存储布局转换后复核及文件截断诊断。
+
+## 快速开始
+
+Python 3.11+。[下载源码 ZIP](https://github.com/llwwx/CubeByteWitness/archive/refs/heads/main.zip)，解压后进入仓库目录，直接运行标准库实现：
+
+```bash
+python cubebytewitness.py examples/clean.json
+python cubebytewitness.py examples/flagged.json --json
+```
+
+直接运行无需安装依赖。若已具备 Python 构建工具，也可安装本地源码：
 
 ```bash
 python -m pip install .
-cubebytewitness examples/clean.json
-cubebytewitness examples/flagged.json --json
+cubebytewitness examples/clean.json --json
 ```
 
-输出 JSON 中的 summary 是摘要、details 是具体结果；退出码 0 为通过、1 为发现问题、2 为输入有误。示例和实际结果均在 examples/。
-输入字段和方法边界见 [英文完整 README](README.md)。测试命令：`python -m unittest discover -s tests -v`。
+运行过程离线，无 GPU、API 密钥或网络要求。上述安装命令安装当前源码，而非假定已在公共软件源发布的软件包。
 
-头文件与二进制文件须为 JSON 所在目录内的常规文件（相对路径）；探针为零起始的 [行, 列, 波段] 坐标，最多 100,000 个。拒绝含下划线等非法格式的整数头字段、异常花括号及管道等非常规文件。
+## 真实字节示例
+
+[头文件](examples/cube.hdr) 描述 2 × 2 × 2 的合成数据立方体，采用大端 int16、BIP 存储，头偏移 4 字节。预计长度为 4 + 2 × 2 × 2 × 2 = 20 字节。在 examples 目录使用[输入文件](examples/clean.json)：
+
+```json
+{
+  "header": "cube.hdr",
+  "binary": "cube.raw",
+  "probes": [[0, 1, 0], [1, 1, 1]]
+}
+```
+
+| 样例 | 预期字节数 | 实际字节数 | 字节差 | 退出码 |
+|---|---:|---:|---:|---:|
+| [完整数据](examples/clean.json) | 20 | 20 | 0 | 0 |
+| [截断数据](examples/flagged.json) | 20 | 18 | −2 | 1 |
+
+[完整报告](examples/clean.report.json) 中探针 [0,1,0] 对应字节偏移 8、原始值 2；探针 [1,1,1] 对应字节偏移 18、原始值 14。[截断报告](examples/flagged.report.json) 后一探针返回 null。上述为合成数据实际运行输出，不表示遥感精度。
+
+## 输入约定与结果解读
+
+| 字段 | 要求 |
+|---|---|
+| `header`、`binary` | JSON 所在目录范围内的相对路径，必须为常规文件 |
+| `probes` | 最多 100,000 个 `[行, 列, 波段]` 坐标数组，均从零开始编号 |
+
+解析器支持 ENVI Standard 实数标量类型 1、2、3、4、5、12、13、14、15。验证头文件标志、必要十进制整数字段、存储布局、字节序、精确文件长度及探针边界。格式说明见 [ENVI 官方头文件文档](https://www.nv5geospatialsoftware.com/docs/enviheaderfiles.html)。
+
+给定宽 W、高 H、波段数 B、单样本字节数 S，实际字节偏移为头偏移加上 S 乘以对应存储布局的线性索引：
+
+| 布局 | 行 r、列 c、波段 z 的线性索引 |
+|---|---|
+| BSQ（波段顺序） | (z × H + r) × W + c |
+| BIL（按行交错） | (r × B + z) × W + c |
+| BIP（按像元交错） | (r × W + c) × B + z |
+
+`--json` 输出 `schema_version`、`ok`、`summary`、`details`。退出码 **0** 表示通过校验，**1** 表示有效输入发现异常，**2** 表示输入或文件有误。
+
+## Python API
+
+从解压后的仓库目录运行：
+
+```python
+import json
+from pathlib import Path
+from cubebytewitness import analyze
+
+path = Path("examples/clean.json")
+result = analyze(json.loads(path.read_text(encoding="utf-8")), path.parent)
+print(result["details"]["probes"])
+```
+
+## 适用范围与可靠性
+
+本工具是字节布局检查器，不是高光谱反射率定标、地理配准或语义正确性验证工具。支持无压缩、实数标量的 ENVI Standard 文件，不支持复数样本。文件长度与选定探针通过检查，并不证明全部元数据、定标和样本值正确；应尽量与独立参考探针比对。
+
+### 开发与验证
+
+```bash
+python -m unittest discover -s tests -v
+python -m pip install build
+python -m build
+```
+
+测试覆盖物理偏移、三种存储布局、字节序、截断文件、异常元数据、非常规文件和探针拒绝。[持续集成](.github/workflows/ci.yml) 在 Linux、Windows、macOS 上构建 wheel，并在仓库目录外测试安装后的 CLI。
+
+[反馈问题](https://github.com/llwwx/CubeByteWitness/issues) · [贡献指南](CONTRIBUTING.md) · [变更记录](CHANGELOG.md) · [0BSD 许可证](LICENSE)
