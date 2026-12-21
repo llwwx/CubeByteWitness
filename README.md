@@ -1,5 +1,7 @@
 # CubeByteWitness
 
+[![CI](https://github.com/llwwx/CubeByteWitness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/CubeByteWitness/actions/workflows/ci.yml)
+
 **Check ENVI payload size and probe physical samples.**
 
 ![Actual fixture results](assets/demo.svg)
