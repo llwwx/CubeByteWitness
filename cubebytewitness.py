@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -55,9 +56,14 @@ def analyze(data, base_dir):
     import struct
 
     def safe(k):
-        p = (base_dir / data[k]).resolve()
+        value = data[k]
+        if not isinstance(value, str) or not value.strip() or Path(value).is_absolute():
+            raise ValueError(f"{k} must be a relative path")
+        p = (base_dir / value).resolve()
         if not p.is_relative_to(base_dir.resolve()):
             raise ValueError("path outside input directory")
+        if not p.is_file():
+            raise ValueError(f"{k} must refer to a regular file")
         return p
 
     header = safe("header")
@@ -74,20 +80,29 @@ def analyze(data, base_dir):
         pending += line + "\n"
         if pending.count("{") > pending.count("}"):
             continue
+        if pending.count("{") < pending.count("}"):
+            raise ValueError("unbalanced header braces")
         k, sep, v = pending.partition("=")
         k = k.strip().lower()
-        if not sep or k in fields:
+        if not sep or not k or k in fields:
             raise ValueError("malformed or duplicate header field")
         fields[k] = v.strip()
         pending = ""
     if pending:
         raise ValueError("unterminated header field")
-    w, h, b = [integer(int(fields[k]), 1, 10**7) for k in ("samples", "lines", "bands")]
-    offset = integer(int(fields["header offset"]), 0, 10**9)
-    order = int(fields["byte order"])
+
+    def header_integer(key, lo, hi):
+        value = fields[key]
+        if not re.fullmatch(r"[+-]?[0-9]+", value):
+            raise ValueError(f"{key} must be a decimal integer")
+        return integer(int(value), lo, hi)
+
+    w, h, b = [header_integer(k, 1, 10**7) for k in ("samples", "lines", "bands")]
+    offset = header_integer("header offset", 0, 10**9)
+    order = header_integer("byte order", 0, 1)
     layout = fields["interleave"].lower()
     types = {1: "B", 2: "h", 3: "i", 4: "f", 5: "d", 12: "H", 13: "I", 14: "q", 15: "Q"}
-    typ = int(fields["data type"])
+    typ = header_integer("data type", 1, 15)
     if order not in (0, 1) or layout not in ("bsq", "bil", "bip") or typ not in types:
         raise ValueError("unsupported layout/type/order")
     if fields.get("file type", "ENVI Standard").lower() != "envi standard":
@@ -98,8 +113,14 @@ def analyze(data, base_dir):
     path = safe("binary")
     actual = path.stat().st_size
     probes = []
+    requested = data["probes"]
+    if not isinstance(requested, list) or len(requested) > 100000:
+        raise ValueError("probes must be a list of at most 100000 coordinates")
     with path.open("rb") as f:
-        for row, col, band in data["probes"]:
+        for coordinate in requested:
+            if not isinstance(coordinate, list) or len(coordinate) != 3:
+                raise ValueError("probe must contain [row, column, band]")
+            row, col, band = coordinate
             r = integer(row, 0, h - 1)
             c = integer(col, 0, w - 1)
             z = integer(band, 0, b - 1)
@@ -134,6 +155,8 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true", help="machine-readable JSON")
     ns = parser.parse_args(argv)
     try:
+        if not ns.input.is_file():
+            raise ValueError("input must be a regular file")
         data = json.loads(
             ns.input.read_text(encoding="utf-8"),
             object_pairs_hook=_object,

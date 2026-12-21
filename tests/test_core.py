@@ -83,3 +83,37 @@ class AcceptanceTest(unittest.TestCase):
                 self.assertEqual(
                     [x["value"] for x in analyze(GOOD, p)["details"]["probes"]], [2, 14]
                 )
+
+    def test_reject_malformed_metadata(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / "cube.raw").write_bytes((ROOT / "cube.raw").read_bytes())
+            header = (ROOT / "cube.hdr").read_text(encoding="utf-8")
+            for change in [
+                header.replace("samples = 2", "samples = 0_2"),
+                header + "\nextra = value}\n",
+                header + "\n= missing key\n",
+            ]:
+                (p / "cube.hdr").write_text(change, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    analyze(GOOD, p)
+
+    def test_paths_and_coordinates_fail_without_reading_nonregular_files(self):
+        import os
+        import shutil
+
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            shutil.copyfile(ROOT / "cube.hdr", p / "cube.hdr")
+            shutil.copyfile(ROOT / "cube.raw", p / "cube.raw")
+            (p / "directory").mkdir()
+            for path in [str(p / "cube.raw"), "directory"]:
+                with self.assertRaises(ValueError):
+                    analyze(dict(GOOD, binary=path), p)
+            for probes in ["000", {"0": [0, 0, 0]}, [[0, 0]], ["000"]]:
+                with self.assertRaises(ValueError):
+                    analyze(dict(GOOD, probes=probes), p)
+            if hasattr(os, "mkfifo"):
+                os.mkfifo(p / "fifo")
+                with self.assertRaisesRegex(ValueError, "regular file"):
+                    analyze(dict(GOOD, binary="fifo"), p)

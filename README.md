@@ -26,7 +26,7 @@ Or run without installing: `python cubebytewitness.py examples/clean.json`.
 
 ## Input contract
 
-header and binary relative paths; probes list [row,column,band], zero-based. Real scalar ENVI types only. See [clean](examples/clean.json) and [flagged](examples/flagged.json).
+header and binary paths relative to the JSON file directory (regular files only, no escape outside that directory); probes list [row,column,band], zero-based, at most 100,000 coordinates. Real scalar ENVI types only. See [clean](examples/clean.json) and [flagged](examples/flagged.json).
 The analysis API returns a JSON-serializable report with `schema_version`, `ok`, `summary`, and `details`.
 
 ```python
