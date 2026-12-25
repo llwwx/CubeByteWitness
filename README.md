@@ -1,25 +1,128 @@
 <div align="center">
 
-<h1>CubeByteWitness</h1>
+<img src="assets/banner.svg" alt="CubeByteWitness · Check ENVI payload size and probe physical samples." width="100%">
 
-<p><strong>Witness the actual bytes of an ENVI raster</strong></p>
+**Check ENVI payload size and probe physical samples.**
 
-<p>Validate payload length · decode physical samples · diagnose truncation</p>
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
-<p>
-  <a href="https://github.com/llwwx/CubeByteWitness/actions/workflows/ci.yml"><img src="https://github.com/llwwx/CubeByteWitness/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-0BSD-475569?style=flat-square" alt="0BSD license"></a>
-  <img src="https://img.shields.io/badge/offline-local%20first-0D9488?style=flat-square" alt="Offline, local first">
-</p>
+**English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/CubeByteWitness/actions/workflows/ci.yml)
 
-<p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/llwwx/CubeByteWitness/archive/refs/heads/main.zip">Download ZIP</a> · <a href="examples/">Example data</a> · <a href="tests/">Tests</a></p>
-
-<img src="assets/demo.svg" alt="Witness the actual bytes of an ENVI raster" width="900">
+[Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
 
-## Verify the byte layout before loading a hyperspectral cube
+## Why CubeByteWitness?
+
+- A file ends early.
+- A header offset moves the first sample.
+- An interleave change scrambles a probe.
+
+<img src="assets/concept.svg" alt="Compare clean and flagged examples · delta_bytes" width="100%">
+
+## Quick start
+
+Run the script directly from the checkout with **Python 3.11+**. The runtime uses only the standard library.
+
+```bash
+python cubebytewitness.py examples/clean.json
+python -m pip install .
+cubebytewitness examples/clean.json --json
+```
+
+The next command intentionally exits with code 1. Inspect the report to see why the example needs review.
+
+```bash
+cubebytewitness examples/flagged.json
+```
+
+<img src="assets/demo.svg" alt="CubeByteWitness terminal output for both fixtures, exit codes 0 and 1" width="100%">
+
+## How it works
+
+Check ENVI payload size and probe physical samples.
+
+## Integration
+
+### A single change that triggers review
+
+Modify the passing example in memory. The original file stays intact.
+
+```python
+import json
+from pathlib import Path
+from cubebytewitness import analyze
+
+path = Path("examples/clean.json")
+payload = json.loads(path.read_text(encoding="utf-8"))
+assert analyze(payload, path.parent)["ok"]
+payload["binary"] = "short.raw"
+report = analyze(payload, path.parent)
+assert not report["ok"]
+print(report["summary"])
+```
+
+Expected summary
+
+```json
+{
+  "expected_bytes": 20,
+  "actual_bytes": 18,
+  "delta_bytes": -2,
+  "probes": 2
+}
+```
+
+### CI check
+
+After installation, use a passing fixture for the job and save the JSON for inspection. Replace the path with your input to enforce the same check.
+
+```bash
+cubebytewitness examples/clean.json --json > report.json
+```
+
+## Input and output
+
+The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
+
+| Input field | clean | flagged |
+| --- | --- | --- |
+| `header` | `cube.hdr` | `cube.hdr` |
+| `binary` | `cube.raw` | `short.raw` |
+| `probes` | array (2) | array (1) |
+
+The report contains `schema_version`, a boolean `ok`, measures in `summary` and supporting evidence in `details`.
+
+| Summary field | clean | flagged |
+| --- | --- | --- |
+| `expected_bytes` | `20` | `20` |
+| `actual_bytes` | `20` | `18` |
+| `delta_bytes` | `0` | `-2` |
+| `probes` | `2` | `1` |
+
+[clean.report.json](examples/clean.report.json) · [flagged.report.json](examples/flagged.report.json)
+
+## CLI reference
+
+```text
+cubebytewitness [-h] [--version] [--json] input
+```
+
+Use `--json` for structured output, `--version` for the installed version and `-h` for help.
+
+| Exit | Meaning |
+| ---: | --- |
+| 0 | The input passed the configured check. |
+| 1 | A valid input needs review. Inspect `details`. |
+| 2 | Usage or input error. Read stderr before retrying. |
+
+## Scope and limits
+
+The field guide below describes the assumptions and edge cases for this calculation.
+
+## Field guide
+
+### Verify the byte layout before loading a hyperspectral cube
 
 An ENVI header can describe the wrong binary file, endian order, interleave or dimensions. A successful read alone does not show that the intended samples occupy the expected offsets. CubeByteWitness checks the physical byte layout and reads explicit coordinates directly from the binary file, without loading the entire cube.
 
@@ -33,7 +136,7 @@ An ENVI header can describe the wrong binary file, endian order, interleave or d
 
 Use it before dataset ingestion, after converting image storage layout, or while diagnosing a truncated binary file.
 
-## Quick start
+### Quick start
 
 Python 3.11+. [Download ZIP](https://github.com/llwwx/CubeByteWitness/archive/refs/heads/main.zip), extract it and open a terminal inside the extracted directory. Use the standard-library CLI directly:
 
@@ -51,7 +154,7 @@ cubebytewitness examples/clean.json --json
 
 The tool is local and runs without a GPU, API key or network access. The installation command installs this checked-out source, not a package from a public registry.
 
-## A worked example with real bytes
+### A worked example with real bytes
 
 The included [header](examples/cube.hdr) describes a synthetic 2 × 2 × 2, big-endian int16, BIP cube with a four-byte header offset. Its expected length is 4 + 2 × 2 × 2 × 2 = 20 bytes. Use this [input](examples/clean.json) from the examples directory:
 
@@ -70,7 +173,7 @@ The included [header](examples/cube.hdr) describes a synthetic 2 × 2 × 2, big-
 
 The [complete report](examples/clean.report.json) records probe [0,1,0] at byte 8 with raw value 2, and [1,1,1] at byte 18 with value 14. The [truncated report](examples/flagged.report.json) records the latter probe as null. These actual fixture outputs demonstrate a reproducible byte-level check; they are not remote-sensing accuracy metrics.
 
-## Input and interpretation
+### Input and interpretation
 
 | Field | Requirement |
 |---|---|
@@ -89,7 +192,7 @@ For a width W, height H, band count B and scalar width S, the seek position is t
 
 `--json` emits `schema_version`, `ok`, `summary`, and `details`. Exit code **0** means the checks passed; **1** means a valid input was flagged; **2** means invalid input or file error.
 
-## Python API
+### Python API
 
 Run from the extracted repository:
 
@@ -103,7 +206,7 @@ result = analyze(json.loads(path.read_text(encoding="utf-8")), path.parent)
 print(result["details"]["probes"])
 ```
 
-## Scope and reliability
+### Scope and reliability
 
 This is a byte-layout verifier, not a hyperspectral reflectance calibrator, georeferencing tool or semantic correctness checker. It supports flat, uncompressed ENVI Standard cubes with real scalar values, not complex samples. Matching file size and selected probes do not prove all metadata, calibration or values are correct. Compare probe values with independent references when available.
 
@@ -118,3 +221,23 @@ python -m build
 Tests cover exact physical offsets, interleaves, endianness, truncated input, malformed metadata and nonregular file/probe rejection. [CI](.github/workflows/ci.yml) builds wheels on Linux, Windows and macOS, and runs the installed CLI outside the checkout.
 
 [Issues](https://github.com/llwwx/CubeByteWitness/issues) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [0BSD license](LICENSE)
+
+## Development
+
+The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
+
+```bash
+python -m pip install build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m build
+python -m pip install dist/*.whl
+python -m unittest discover -s tests -v
+python tools/check_release.py
+```
+
+[Tests](tests/) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+## License
+
+[Zero-Clause BSD (0BSD)](LICENSE)

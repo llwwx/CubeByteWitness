@@ -1,19 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img"><title>CubeByteWitness actual fixture results</title>
-<rect width="1200" height="680" rx="26" fill="#101827"/>
-<path d="M0 0 H1200 V8 H0Z" fill="#a8d86a"/>
-<text x="60" y="65" font-family="sans-serif" font-size="16" letter-spacing="4" fill="#93a6bf">LOCAL TOOLS / VERIFIED FIXTURES</text>
-<text x="60" y="125" font-family="sans-serif" font-size="54" font-weight="700" fill="#f3f7ff">CubeByteWitness</text>
-<text x="60" y="165" font-family="sans-serif" font-size="22" fill="#b9c9df">Check ENVI payload size and probe physical samples.</text>
-<rect x="60" y="210" width="520" height="390" rx="22" fill="#182438" stroke="#34465f"/>
-<circle cx="98" cy="252" r="8" fill="#52d9b0"/><text x="120" y="259" font-size="20" font-family="sans-serif" font-weight="600" fill="#52d9b0">CLEAN • exit 0</text>
-<text x="90" y="307" font-size="19" font-family="monospace" fill="#cdd8e7">expected bytes</text><text x="550" y="307" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">20</text><path d="M90 320 H550" stroke="#2c3d55"/>
-<text x="90" y="352" font-size="19" font-family="monospace" fill="#cdd8e7">actual bytes</text><text x="550" y="352" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">20</text><path d="M90 365 H550" stroke="#2c3d55"/>
-<text x="90" y="397" font-size="19" font-family="monospace" fill="#cdd8e7">delta bytes</text><text x="550" y="397" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">0</text><path d="M90 410 H550" stroke="#2c3d55"/>
-<text x="90" y="442" font-size="19" font-family="monospace" fill="#cdd8e7">probes</text><text x="550" y="442" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">2</text><path d="M90 455 H550" stroke="#2c3d55"/>
-<rect x="620" y="210" width="520" height="390" rx="22" fill="#182438" stroke="#34465f"/>
-<circle cx="658" cy="252" r="8" fill="#ffad85"/><text x="680" y="259" font-size="20" font-family="sans-serif" font-weight="600" fill="#ffad85">FLAGGED • exit 1</text>
-<text x="650" y="307" font-size="19" font-family="monospace" fill="#cdd8e7">expected bytes</text><text x="1110" y="307" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">20</text><path d="M650 320 H1110" stroke="#2c3d55"/>
-<text x="650" y="352" font-size="19" font-family="monospace" fill="#cdd8e7">actual bytes</text><text x="1110" y="352" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">18</text><path d="M650 365 H1110" stroke="#2c3d55"/>
-<text x="650" y="397" font-size="19" font-family="monospace" fill="#cdd8e7">delta bytes</text><text x="1110" y="397" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">-2</text><path d="M650 410 H1110" stroke="#2c3d55"/>
-<text x="650" y="442" font-size="19" font-family="monospace" fill="#cdd8e7">probes</text><text x="1110" y="442" text-anchor="end" font-size="23" font-family="monospace" fill="#f4f7fb">1</text><path d="M650 455 H1110" stroke="#2c3d55"/>
-<text x="60" y="646" font-size="18" font-family="monospace" fill="#8da9c6">Actual synthetic fixture runs • Python 3.11+ • no API or GPU required</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="364" viewBox="0 0 960 364" role="img" xml:lang="en">
+<title>CubeByteWitness CLI output</title>
+<rect x="0" y="0" width="960" height="364" fill="#0a1426" rx="18" stroke="none"/>
+<text x="29" y="40" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="650" fill="#eff6ff" text-anchor="start">CubeByteWitness</text>
+<text x="928" y="39" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="500" fill="#b7c8df" text-anchor="end">Command line  /  sample runs</text>
+<g xml:space="preserve">
+<rect x="22" y="61" width="451" height="279" fill="#101e32" rx="13" stroke="#304363"/>
+<circle cx="42" cy="85" r="5" fill="#6de6c4"/>
+<text x="57" y="91" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="650" fill="#6de6c4" text-anchor="start">Policy passed</text>
+<text x="449" y="91" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="15" font-weight="500" fill="#b7c8df" text-anchor="end">exit 0</text>
+<rect x="22" y="107" width="451" height="1" fill="#304363" rx="0" stroke="none"/>
+<text x="37" y="136" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="550" fill="#78eac6" text-anchor="start">$ cubebytewitness examples/clean.json</text>
+<text x="37" y="161" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#6de6c4" text-anchor="start">CubeByteWitness  |  PASS</text>
+<text x="37" y="185" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  expected_bytes             20</text>
+<text x="37" y="209" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  actual_bytes               20</text>
+<text x="37" y="233" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  delta_bytes                0</text>
+<text x="37" y="257" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  probes                     2</text>
+<text x="37" y="281" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#b7c8df" text-anchor="start">  use --json for diagnostic details</text>
+<rect x="487" y="61" width="451" height="279" fill="#101e32" rx="13" stroke="#304363"/>
+<circle cx="507" cy="85" r="5" fill="#ffbd7d"/>
+<text x="522" y="91" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="650" fill="#ffbd7d" text-anchor="start">Review required</text>
+<text x="914" y="91" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="15" font-weight="500" fill="#b7c8df" text-anchor="end">exit 1</text>
+<rect x="487" y="107" width="451" height="1" fill="#304363" rx="0" stroke="none"/>
+<text x="502" y="136" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="550" fill="#78eac6" text-anchor="start">$ cubebytewitness examples/flagged.json</text>
+<text x="502" y="161" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#ffbd7d" text-anchor="start">CubeByteWitness  |  REVIEW</text>
+<text x="502" y="185" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  expected_bytes             20</text>
+<text x="502" y="209" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  actual_bytes               18</text>
+<text x="502" y="233" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  delta_bytes                -2</text>
+<text x="502" y="257" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#eff6ff" text-anchor="start">  probes                     1</text>
+<text x="502" y="281" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#b7c8df" text-anchor="start">  use --json for diagnostic details</text>
+</g>
+</svg>
