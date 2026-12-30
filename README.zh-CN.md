@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="CubeByteWitness · ENVI 真实 HDR 与二进制文件长度、BSQ/BIL/BIP、端序及随机像元偏移验证" width="100%">
+<img src="assets/banner.zh-CN.svg" alt="CubeByteWitness · 大端 BIP 文件中的字节偏移 8 和 18" width="100%">
 
-**ENVI 真实 HDR 与二进制文件长度、BSQ/BIL/BIP、端序及随机像元偏移验证**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+**核验 ENVI 立方体文件长度和已知坐标的原始值，定位交错存储或字节序错误。**
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/CubeByteWitness/actions/workflows/ci.yml)
 
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+校准前可在每个波段各检查一个已知像元。即使文件完整，指定坐标的读值仍可能偏离预期。
 
 ## 一分钟上手 · 字节数正确，像元值仍可能错误
 
@@ -30,13 +30,17 @@ python cubebytewitness.py examples/known_samples.json --json
 
 按探针顺序逐一提供有限数值。默认精确比较，包括无符号 64 位整数。可选的 `absolute_tolerance` 为非负绝对容差，含边界。缺失或非有限样本一律不通过。比较的是校准前的原始存储值，少数坐标吻合不能证明整份数据正确。
 
+<img src="assets/demo.zh-CN.svg" alt="known_samples.json 的终端结果及退出码 1" width="100%">
+
 ## 为什么用 CubeByteWitness
 
 - 文件提前结束。
 - 头偏移改变首个样本位置。
 - 交错格式改变了探针读数。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · delta_bytes" width="100%">
+<img src="assets/concept.zh-CN.svg" alt="大端 BIP 文件中的字节偏移 8 和 18" width="100%">
+
+跳过四字节文件头，每个像元依次存放两个 16 位有符号整数。偏移 **18** 处的 `00 0E` 解码为 **14**，预期为 13。
 
 ## 快速开始
 
@@ -53,8 +57,6 @@ cubebytewitness examples/clean.json --json
 ```bash
 cubebytewitness examples/flagged.json
 ```
-
-<img src="assets/demo.zh-CN.svg" alt="CubeByteWitness 两组示例的终端输出及退出码 0 和 1" width="100%">
 
 ## 工作原理
 
@@ -241,6 +243,8 @@ python -m build
 [反馈问题](https://github.com/llwwx/CubeByteWitness/issues) · [贡献指南](CONTRIBUTING.md) · [变更记录](CHANGELOG.md) · [0BSD 许可证](LICENSE)
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 

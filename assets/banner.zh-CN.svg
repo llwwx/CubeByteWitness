@@ -1,28 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" xml:lang="zh-CN">
-<title>CubeByteWitness · ENVI 真实 HDR 与二进制文件长度、BSQ/BIL/BIP、端序及随机像元偏移验证</title>
-<rect x="0" y="0" width="960" height="280" fill="#0a1426" rx="20" stroke="none"/>
-<defs><pattern id="mesh" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#304565"/></pattern></defs>
-<rect x="528" y="0" width="432" height="280" fill="url(#mesh)" rx="16" stroke="none"/>
-<rect x="38" y="45" width="6" height="6" fill="#78eac6" rx="2" stroke="none"/>
-<rect x="47" y="39" width="6" height="12" fill="#78eac6" rx="2" stroke="none"/>
-<rect x="56" y="33" width="6" height="18" fill="#78eac6" rx="2" stroke="none"/>
-<text x="80" y="50" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="15" font-weight="650" fill="#78eac6" text-anchor="start">遥感与科学数据</text>
-<text x="36" y="116" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="49" font-weight="700" fill="#eff6ff" text-anchor="start">CubeByteWitness</text>
-<text x="40" y="157" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#b7c8df" text-anchor="start">ENVI 真实 HDR 与二进制文件长度、BSQ/BIL/BIP、端序</text>
-<text x="40" y="182" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#b7c8df" text-anchor="start">及随机像元偏移验证</text>
-<rect x="40" y="220" width="136" height="31" fill="#162a42" rx="15" stroke="#304363"/>
-<text x="108.0" y="241" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="14" font-weight="500" fill="#eff6ff" text-anchor="middle">Python 3.11+</text>
-<rect x="188" y="220" width="107" height="31" fill="#162a42" rx="15" stroke="#304363"/>
-<text x="241.5" y="241" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="14" font-weight="500" fill="#eff6ff" text-anchor="middle">本地命令行</text>
-<rect x="307" y="220" width="65" height="31" fill="#162a42" rx="15" stroke="#304363"/>
-<text x="339.5" y="241" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="14" font-weight="500" fill="#eff6ff" text-anchor="middle">JSON</text>
-<rect x="580" y="31" width="346" height="218" fill="#132239" rx="14" stroke="#304363"/>
-<circle cx="606" cy="60" r="5" fill="#78eac6"/>
-<text x="622" y="65" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="600" fill="#b7c8df" text-anchor="start">示例对照</text>
-<rect x="600" y="82" width="305" height="1" fill="#304363" rx="0" stroke="none"/>
-<text x="602" y="115" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="19" font-weight="600" fill="#eff6ff" text-anchor="start">delta_bytes</text>
-<text x="603" y="163" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="600" fill="#6de6c4" text-anchor="start">通过</text>
-<text x="903" y="163" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="22" font-weight="650" fill="#eff6ff" text-anchor="end">0</text>
-<text x="603" y="213" font-family="Segoe UI,Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="16" font-weight="600" fill="#ffbd7d" text-anchor="start">需复核</text>
-<text x="903" y="213" font-family="Consolas,Liberation Mono,DejaVu Sans Mono,monospace" font-size="22" font-weight="650" fill="#eff6ff" text-anchor="end">-2</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-labelledby="title desc" font-family="Arial,'Helvetica Neue','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="title">CubeByteWitness</title>
+<desc id="desc">核验 ENVI 立方体文件长度和已知坐标的原始值，定位交错存储或字节序错误。</desc>
+<rect x="0" y="0" width="960" height="280" rx="0" fill="#12182a"/>
+<path d="M0 0L0 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M26 0L26 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M52 0L52 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M78 0L78 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M104 0L104 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M130 0L130 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M156 0L156 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M182 0L182 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M208 0L208 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M234 0L234 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M260 0L260 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M286 0L286 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M312 0L312 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M338 0L338 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M364 0L364 280" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 0L370 0" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 26L370 26" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 52L370 52" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 78L370 78" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 104L370 104" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 130L370 130" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 156L370 156" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 182L370 182" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 208L370 208" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 234L370 234" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<path d="M0 260L370 260" fill="none" stroke="#6b84aa" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.14"/>
+<g transform="translate(116 101) rotate(0) scale(1)">
+<path d="M0 0L56 -25L112 0L56 25Z" fill="#6b84aa" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0L56 25V69L0 44Z" fill="#6b84aa" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.88"/>
+<path d="M112 0L56 25V69L112 44Z" fill="#6b84aa" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.61"/>
+</g>
+<g transform="translate(173 127) rotate(0) scale(1)">
+<path d="M0 0L56 -25L112 0L56 25Z" fill="#6b84aa" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0L56 25V69L0 44Z" fill="#6b84aa" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.88"/>
+<path d="M112 0L56 25V69L112 44Z" fill="#6b84aa" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.61"/>
+</g>
+<g transform="translate(59 127) rotate(0) scale(1)">
+<path d="M0 0L56 -25L112 0L56 25Z" fill="#6b84aa" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0L56 25V69L0 44Z" fill="#6b84aa" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.88"/>
+<path d="M112 0L56 25V69L112 44Z" fill="#6b84aa" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.61"/>
+</g>
+<g transform="translate(116 153) rotate(0) scale(1)">
+<path d="M0 0L56 -25L112 0L56 25Z" fill="#ffa880" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0L56 25V69L0 44Z" fill="#ffa880" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.88"/>
+<path d="M112 0L56 25V69L112 44Z" fill="#ffa880" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.61"/>
+</g>
+<g transform="translate(116 49) rotate(0) scale(1)">
+<path d="M0 0L56 -25L112 0L56 25Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0L56 25V69L0 44Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.88"/>
+<path d="M112 0L56 25V69L112 44Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.61"/>
+</g>
+<g transform="translate(173 75) rotate(0) scale(1)">
+<path d="M0 0L56 -25L112 0L56 25Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0L56 25V69L0 44Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.88"/>
+<path d="M112 0L56 25V69L112 44Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.61"/>
+</g>
+<g transform="translate(59 75) rotate(0) scale(1)">
+<path d="M0 0L56 -25L112 0L56 25Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0L56 25V69L0 44Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.88"/>
+<path d="M112 0L56 25V69L112 44Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.61"/>
+</g>
+<g transform="translate(116 101) rotate(0) scale(1)">
+<path d="M0 0L56 -25L112 0L56 25Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0L56 25V69L0 44Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.88"/>
+<path d="M112 0L56 25V69L112 44Z" fill="#9cc8ff" stroke="#12182a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.61"/>
+</g>
+<path d="M183 204L325 204" fill="none" stroke="#ffa880" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="181" cy="204" r="4" fill="#12182a"/>
+<text x="332" y="210" font-size="19" fill="#ffa880" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">14</text>
+<text style="white-space:pre" x="411" y="62" font-size="15" fill="#9cc8ff" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="0.9">BIP    /    大端字节序</text>
+<text x="409" y="136" font-size="52" fill="#f5f7ff" font-weight="700" letter-spacing="-1.4">CubeByteWitness</text>
+<text x="411" y="190" font-size="25" fill="#f5f7ff" font-weight="500">20 个字节，一个异常值。</text>
+<text style="white-space:pre" x="411" y="233" font-size="18" fill="#9cc8ff" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">2 × 2 × 2   /   int16</text>
 </svg>

@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="CubeByteWitness · Check ENVI payload size and probe physical samples." width="100%">
+<img src="assets/banner.svg" alt="CubeByteWitness · Byte offsets 8 and 18 in a big-endian BIP file" width="100%">
 
-**Check ENVI payload size and probe physical samples.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+**Check ENVI cube sizes and read exact samples at known coordinates to catch interleave or byte-order mistakes.**
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/CubeByteWitness/actions/workflows/ci.yml)
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+Before running a calibration pipeline, check one known pixel in each band. A complete file can still return an unexpected number at the right coordinate.
 
 ## One minute · Correct byte count, wrong sample
 
@@ -30,13 +30,17 @@ python cubebytewitness.py examples/known_samples.json --json
 
 Provide one finite numeric value per probe in the same order. The default comparison is exact, including unsigned 64-bit integers. Optional `absolute_tolerance` is nonnegative and inclusive. Missing or non-finite samples always fail. Compare raw stored values before calibration. Matching a few coordinates cannot validate the rest of the cube.
 
+<img src="assets/demo.svg" alt="known_samples.json · CubeByteWitness terminal output and exit 1" width="100%">
+
 ## Why CubeByteWitness?
 
 - A file ends early.
 - A header offset moves the first sample.
 - An interleave change scrambles a probe.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · delta_bytes" width="100%">
+<img src="assets/concept.svg" alt="Byte offsets 8 and 18 in a big-endian BIP file" width="100%">
+
+Skip the four-byte header and read two signed 16-bit samples per pixel. At offset **18**, `00 0E` decodes to **14**. The expected value is 13.
 
 ## Quick start
 
@@ -53,8 +57,6 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 ```bash
 cubebytewitness examples/flagged.json
 ```
-
-<img src="assets/demo.svg" alt="CubeByteWitness terminal output for both fixtures, exit codes 0 and 1" width="100%">
 
 ## How it works
 
@@ -241,6 +243,8 @@ Tests cover exact physical offsets, interleaves, endianness, truncated input, ma
 [Issues](https://github.com/llwwx/CubeByteWitness/issues) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [0BSD license](LICENSE)
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 
