@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "expected_bytes": 20,
+    "actual_bytes": 20,
+    "delta_bytes": 0,
+    "probes": 2,
+    "probe_mismatches": 1
+  },
+  "details": {
+    "interleave": "bip",
+    "probes": [
+      {
+        "index": [
+          0,
+          1,
+          0
+        ],
+        "byte_offset": 8,
+        "value": 2,
+        "expected_value": 2,
+        "matches": true
+      },
+      {
+        "index": [
+          1,
+          1,
+          1
+        ],
+        "byte_offset": 18,
+        "value": 14,
+        "expected_value": 13,
+        "matches": false
+      }
+    ]
+  }
+}

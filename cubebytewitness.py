@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Check ENVI payload size and probe physical samples."""
 
 from __future__ import annotations
 
@@ -50,6 +50,35 @@ def _constant(value):
 
 PROJECT = "CubeByteWitness"
 TAGLINE = "Check ENVI payload size and probe physical samples."
+
+
+def _expected_probes(data, requested):
+    if "expected_values" not in data:
+        if "absolute_tolerance" in data:
+            raise ValueError("absolute_tolerance requires expected_values")
+        return None, 0
+    expected = data["expected_values"]
+    if not requested or not isinstance(expected, list) or len(expected) != len(requested):
+        raise ValueError("expected_values must align with nonempty probes")
+    for value in expected:
+        num(value)  # Validate only. Preserve integer precision for 64-bit payloads.
+    tolerance = num(data.get("absolute_tolerance", 0))
+    if tolerance < 0:
+        raise ValueError("negative absolute_tolerance")
+    return expected, tolerance
+
+
+def _matches(observed, expected, tolerance):
+    if observed is None:
+        return False
+    if not tolerance:
+        return observed == expected
+    if isinstance(observed, int) and isinstance(expected, int):
+        return abs(observed - expected) <= tolerance
+    # Avoid narrowing a 64-bit integer when the reference is floating point.
+    from fractions import Fraction
+
+    return abs(Fraction(observed) - Fraction(expected)) <= tolerance
 
 
 def analyze(data, base_dir):
@@ -116,8 +145,9 @@ def analyze(data, base_dir):
     requested = data["probes"]
     if not isinstance(requested, list) or len(requested) > 100000:
         raise ValueError("probes must be a list of at most 100000 coordinates")
+    values, tolerance = _expected_probes(data, requested)
     with path.open("rb") as f:
-        for coordinate in requested:
+        for index, coordinate in enumerate(requested):
             if not isinstance(coordinate, list) or len(coordinate) != 3:
                 raise ValueError("probe must contain [row, column, band]")
             row, col, band = coordinate
@@ -130,13 +160,18 @@ def analyze(data, base_dir):
                 "bip": (r * w + c) * b + z,
             }[layout]
             pos = offset + idx * size
-            f.seek(pos)
-            raw = f.read(size)
+            raw = b""
+            if pos + size <= actual:
+                f.seek(pos)
+                raw = f.read(size)
             val = struct.unpack(fmt, raw)[0] if len(raw) == size else None
             if isinstance(val, float) and not math.isfinite(val):
                 val = None
             probes.append({"index": [r, c, z], "byte_offset": pos, "value": val})
-    return report(
+            if values is not None:
+                target = values[index]
+                probes[-1].update(expected_value=target, matches=_matches(val, target, tolerance))
+    result = report(
         actual == expected and all(p["value"] is not None for p in probes),
         {
             "expected_bytes": expected,
@@ -146,6 +181,12 @@ def analyze(data, base_dir):
         },
         {"interleave": layout, "probes": probes},
     )
+
+    if values is not None:
+        misses = sum(not item["matches"] for item in probes)
+        result["summary"]["probe_mismatches"] = misses
+        result["ok"] = result["ok"] and misses == 0
+    return result
 
 
 def main(argv=None):
@@ -166,7 +207,7 @@ def main(argv=None):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

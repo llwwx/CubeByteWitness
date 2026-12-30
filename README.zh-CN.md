@@ -12,6 +12,24 @@
 
 </div>
 
+## 一分钟上手 · 字节数正确，像元值仍可能错误
+
+[示例数据](examples/cube.raw) 的 20 个字节完整。增加 `"expected_values":[2,13]` 检查两个探针，第二个采样点在字节偏移 18 处实际读到 14。
+
+在仓库根目录使用 Python 3.11+，无需安装。
+
+```bash
+python cubebytewitness.py examples/known_samples.json --json
+```
+
+[完整输入](examples/known_samples.json) · [完整报告](examples/known_samples.report.json) · 退出码 `1` · `details.probes[1]`
+
+```json
+{"index": [1, 1, 1], "byte_offset": 18, "value": 14, "expected_value": 13, "matches": false}
+```
+
+按探针顺序逐一提供有限数值。默认精确比较，包括无符号 64 位整数。可选的 `absolute_tolerance` 为非负绝对容差，含边界。缺失或非有限样本一律不通过。比较的是校准前的原始存储值，少数坐标吻合不能证明整份数据正确。
+
 ## 为什么用 CubeByteWitness
 
 - 文件提前结束。

@@ -12,6 +12,24 @@
 
 </div>
 
+## One minute · Correct byte count, wrong sample
+
+The [cube](examples/cube.raw) has all 20 expected bytes. Add `"expected_values":[2,13]` to compare two probes. The second sample is actually 14 at byte offset 18.
+
+Run from the checkout with Python 3.11+. No install needed.
+
+```bash
+python cubebytewitness.py examples/known_samples.json --json
+```
+
+[Input](examples/known_samples.json) · [Full report](examples/known_samples.report.json) · Exit `1` · `details.probes[1]`
+
+```json
+{"index": [1, 1, 1], "byte_offset": 18, "value": 14, "expected_value": 13, "matches": false}
+```
+
+Provide one finite numeric value per probe in the same order. The default comparison is exact, including unsigned 64-bit integers. Optional `absolute_tolerance` is nonnegative and inclusive. Missing or non-finite samples always fail. Compare raw stored values before calibration. Matching a few coordinates cannot validate the rest of the cube.
+
 ## Why CubeByteWitness?
 
 - A file ends early.
